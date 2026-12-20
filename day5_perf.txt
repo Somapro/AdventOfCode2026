@@ -1,0 +1,23 @@
+35332647 too low
+
+9: Total checks to be made: 10077696
+Suma: 21534000 ~ 1,67 sec
+
+10: Total checks to be made: 60466176
+Suma: 28755274 ~ 9,203 sec
+
+11: Total checks to be made: 362797056
+Suma: 32738517 ~ 1 min 9 sec
+
+12: Total checks to be made: 2176782336
+Number count: 7910
+Suma: 34494281
+Duration: 546 s ~ 9 min 7 sec
+
+13: Total checks to be made: 13060694016
+Suma: 35162492 ~ 50 minut
+Suma: 35162492 ~ 56 minut
+
+x6
+14: Total checks to be made: 78364164096
+?

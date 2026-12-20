@@ -84,7 +84,7 @@ public class day4Test {
             // Check if pattern can fill the instr
             int patternSize = pattern.length();
             boolean patternNotMatched = false;
-            for(int j = 0; j < instrSet.length(); j++) {
+            for (int j = 0; j < instrSet.length(); j++) {
                 char ic = instrSet.charAt(j);
                 char pc = pattern.toCharArray()[j % patternSize];
 

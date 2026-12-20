@@ -2,7 +2,9 @@ package pl.somapro.advent26;
 
 import java.io.*;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.*;
 
 public class BaseUtil {
 
@@ -29,5 +31,37 @@ public class BaseUtil {
         }
 
         return cleaned;
+    }
+
+    public static void saveToFile(Set<Integer> list, String fileName) {
+        Path pathToInput = Path.of(fileName);
+        File f = new File(pathToInput.toUri());
+        try (OutputStream os = new FileOutputStream(f)) {
+            list.forEach(i -> {
+                try {
+                    os.write(i.toString().concat("\n").getBytes(StandardCharsets.UTF_8));
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static List<Integer> loadFromFile(String fileName) {
+        List<Integer> result = new ArrayList<>();
+        Path pathToInput = Path.of(fileName);
+        File f = new File(pathToInput.toUri());
+        try (InputStream is = new FileInputStream(f)) {
+            String[] allLines = new String(is.readAllBytes()).split("\n");
+            for (String line : allLines) {
+                result.add(Integer.parseInt(line.trim()));
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        return result;
     }
 }

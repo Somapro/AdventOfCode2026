@@ -1,4 +1,5 @@
 35332647 too low
+44803539 too low
 
 9: Total checks to be made: 10077696
 Suma: 21534000 ~ 1,67 sec

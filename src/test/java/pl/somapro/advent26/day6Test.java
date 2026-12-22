@@ -31,7 +31,7 @@ public class day6Test {
         }
         System.out.printf("Number of light defs: %d\n", lightMap.size());
 
-        // Finding corners
+        // Switching light with directly connected light when expanded to A-B => B-A
         Set<String> lightMap2 = new HashSet<>();
         for (String entry : lightMap) {
             String[] parts = entry.split("-");
@@ -39,10 +39,9 @@ public class day6Test {
         }
 
         lightMap.addAll(lightMap2);
-
         System.out.printf("Number of light defs corrected: %d\n", lightMap.size());
 
-        // Finding corners
+        // Creating new table of lights with all directly connected lights included
         Map<String, String> correctedLights = new HashMap<>();
         for (String entry : lightMap) {
             String[] parts = entry.split("-");
@@ -52,7 +51,7 @@ public class day6Test {
             correctedLights.put(parts[0], allConnections + parts[1] + ", ");
         }
         System.out.printf("All Lights in graph: %d\n", correctedLights.size());
-        correctedLights.forEach((k,v) -> System.out.printf("%s: %s\n", k,v));
+//        correctedLights.forEach((k,v) -> System.out.printf("%s: %s\n", k,v));
 
         Map<String, String> cornerLights = correctedLights.entrySet()
                 .stream().filter(e -> e.getValue().split(",").length == 3)
@@ -80,24 +79,23 @@ public class day6Test {
         String cornerConnected = cornerLights.get(corner1);
         String[] cornerConnParts = cornerConnected.split(",");
 
-        String[][] tableOfLight = new String[41][41]; // y,x
+        final int T_SIZE = 41;
+        String[][] tableOfLight = new String[T_SIZE][T_SIZE]; // y,x
         tableOfLight[0][0] = corner1;
         tableOfLight[0][1] = cornerConnParts[0].trim();
         tableOfLight[1][0] = cornerConnParts[1].trim();
-        for (int x = 1; x < tableOfLight[0].length-1; x++) {
+        for (int x = 1; x < T_SIZE-1; x++) {
             String tmpLight1 = findConn(tableOfLight[0][x-1], tableOfLight[0][x], cornerLights, borderLights, centricLights);
-
-            tableOfLight[0][x+1] = tmpLight1.trim();
+            tableOfLight[0][x+1] = tmpLight1;
         }
 
-        for (int y = 1; y < tableOfLight.length-1; y++) {
+        for (int y = 1; y < T_SIZE-1; y++) {
             String tmpLight2 = findConn(tableOfLight[y-1][0], tableOfLight[y][0], cornerLights, borderLights, centricLights);
-
-            tableOfLight[y+1][0] = tmpLight2.trim();
+            tableOfLight[y+1][0] = tmpLight2;
         }
 
-        for (int y = 1; y < tableOfLight.length-1; y++) {
-            for (int x = 1; x < tableOfLight[y].length-1; x++) {
+        for (int y = 1; y < T_SIZE; y++) {
+            for (int x = 1; x < T_SIZE; x++) {
                 String connectedLightLeftIds = centricLights.get(tableOfLight[y][x-1]);
                 if (connectedLightLeftIds != null) {
                     // We have four lights attached
@@ -114,7 +112,9 @@ public class day6Test {
                         connectedLightTopIds = borderLights.get(tableOfLight[y-1][x]);
                         if (connectedLightTopIds != null) {
                             connectedLightTopIds = removeSingle(connectedLightTopIds, tableOfLight[y - 1][x - 1]);
-                            connectedLightTopIds = removeSingle(connectedLightTopIds, tableOfLight[y - 1][x + 1]);
+                            if (x + 1 < T_SIZE) {
+                                connectedLightTopIds = removeSingle(connectedLightTopIds, tableOfLight[y - 1][x + 1]);
+                            }
                         }
 
                         // Or even corners
@@ -131,19 +131,23 @@ public class day6Test {
 
                     for (int i = 0; i < left.length; i++) {
                         for (int j = 0; j < top.length; j++) {
-                            if (left[i].trim().equals(top[j].trim()) && !left[i].isBlank()) {
-                                connectedLightLeftIds = left[i].trim();
+                            if (left[i].equals(top[j]) && !left[i].isBlank()) {
+                                connectedLightLeftIds = left[i];
                                 break;
                             }
                         }
                     }
-
                 } else {
                     // We have three lights attached
                     connectedLightLeftIds = borderLights.get(tableOfLight[y][x-1]);
                     if (connectedLightLeftIds != null) {
                         connectedLightLeftIds = removeSingle(connectedLightLeftIds, tableOfLight[y - 1][x - 1]);
-                        connectedLightLeftIds = removeSingle(connectedLightLeftIds, tableOfLight[y + 1][x - 1]);
+                        if (y + 1 < T_SIZE) {
+                            connectedLightLeftIds = removeSingle(connectedLightLeftIds, tableOfLight[y + 1][x - 1]);
+                        }
+                        if (x - 2 >= 0) {
+                            connectedLightLeftIds = removeSingle(connectedLightLeftIds, tableOfLight[y][x - 2]);
+                        }
                     }
                 }
 
@@ -153,11 +157,21 @@ public class day6Test {
                     connectedLightLeftIds = removeSingle(connectedLightLeftIds, tableOfLight[y-1][x-1]);
                 }
 
-                tableOfLight[y][x] = connectedLightLeftIds.replace(",", "").trim();
+                tableOfLight[y][x] = connectedLightLeftIds.replace(",", "");
             }
         }
 
-        Assertions.assertEquals("943", tableOfLight[20][20]);
+        Assertions.assertEquals("943", tableOfLight[20][20]); // [y][x]
+        Assertions.assertNotNull(tableOfLight[40][0]);
+        Assertions.assertNotNull(tableOfLight[0][40]);
+        Assertions.assertNotNull(tableOfLight[40][40]);
+
+        // Check for spaces/blanks in table cells
+        for (int y = 0; y < tableOfLight.length; y++) {
+            for (int x = 0; x < tableOfLight[y].length; x++) {
+                Assertions.assertFalse(tableOfLight[y][x].contains(" "));
+            }
+        }
     }
 
     private String removeSingle(String connectedLightLeftIds, String id) {

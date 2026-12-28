@@ -49,6 +49,22 @@ public class BaseUtil {
         }
     }
 
+    public static void saveToFile(Map<String, String> resolvedVars, String fileName) {
+        Path pathToInput = Path.of(fileName);
+        File f = new File(pathToInput.toUri());
+        try (OutputStream os = new FileOutputStream(f)) {
+            resolvedVars.entrySet().forEach(entry -> {
+                try {
+                    os.write(entry.getKey().concat(": ").concat(entry.getValue()).concat("\n").getBytes(StandardCharsets.UTF_8));
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public static List<Integer> loadFromFile(String fileName) {
         List<Integer> result = new ArrayList<>();
         Path pathToInput = Path.of(fileName);

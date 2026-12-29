@@ -3,6 +3,11 @@ package pl.somapro.advent26;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.io.*;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+
 import static pl.somapro.advent26.BaseUtil.cleanLines;
 import static pl.somapro.advent26.BaseUtil.loadInputFile;
 
@@ -54,5 +59,35 @@ public class day8Test {
 
         System.out.printf("Formatted text: %s\n", seed);
         Assertions.assertEquals("gngnvpfmrjnvgjpf", seed.substring(pwdStart-1, textSize-1));
+    }
+
+    @Test
+    void solution2_1() {
+        String input = loadInputFile("day8", "input2.txt");
+        String[] lines = cleanLines(input);
+
+        String seed = lines[0].split(": ")[1].trim();
+        long pwdStart = Long.parseLong(lines[1].split(": ")[1].trim());
+        long pwdLength = Long.parseLong(lines[2].split(": ")[1].trim());
+
+        long textSize = pwdStart + pwdLength;
+        int cursor = 0;
+        int swapSize = 0;
+        long seedLength = seed.length();
+        while (seedLength < textSize) {
+            for (int j = swapSize; j >= 0; j--) {
+                seed += seed.charAt(j);
+            }
+            seedLength += swapSize;
+            //cursor++;
+            swapSize++;
+            seed = seed.substring(1);
+            System.out.println(seedLength);
+        }
+
+        System.out.printf("Cursor at: %d\n", cursor);
+        System.out.printf("Swap size: %d\n", swapSize);
+        System.out.printf("Formatted text: %s\n", seed);
+        //Assertions.assertEquals("gngnvpfmrjnvgjpf", seed.substring(pwdStart-1, textSize-1));
     }
 }

@@ -171,7 +171,8 @@ public class day9Test {
                     // edges
                     // Top edge
                     if (y == 1 && x > 1 && x < boardWidth) {
-                        if ((board[x+1][y] == '#' || board[x+1][y] == 'F') &&
+                        if ((board[x+1][y] == '#' || board[x+1][y] == 'F' || board[x+1][y] == '.') &&
+                                (board[x-1][y] == 'F') &&
                                 (board[x][y+1] == '.' || board[x][y+1] == '|' ||
                                         board[x][y+1] == 'L' ||
                                         board[x][y+1] == 'J')) {
@@ -185,19 +186,12 @@ public class day9Test {
 
                     // Left edge
                     if (y > 1 && y < boardHeight && x == 1) {
-                        if ((board[x][y-1] == 'F' ||
-                                board[x][y-1] == '|' ||
-                                board[x][y-1] == '.') &&
-                                (board[x][y+1] == 'F' ||
-                                        board[x][y+1] == '#' ||
-                                        board[x][y+1] == '.')) {
+                        if ((board[x][y-1] == 'F' || board[x][y-1] == '|') &&
+                                (board[x+1][y] == '-' || board[x+1][y] == 'J') &&
+                                (board[x][y+1] == 'F' || board[x][y+1] == '#')) {
                             board[x][y] = 'L';
-                        } else if ((board[x][y-1] == '#' ||
-                                board[x][y-1] == '.' ||
-                                board[x][y-1] == 'L') &&
-                                (board[x][y+1] == '|' ||
-                                        board[x][y+1] == 'L' ||
-                                        board[x][y+1] == '.')) {
+                        } else if ((board[x][y-1] == '#' || board[x][y-1] == 'L') &&
+                                (board[x][y+1] == '|' || board[x][y+1] == 'L') || board[x][y-1] == 'L') {
                             board[x][y] = 'F';
                         }
                     }
@@ -218,23 +212,36 @@ public class day9Test {
                     }
 
                     // Right edge
-                    if (y == boardWidth && x > 1 && x < boardHeight) {
+                    if (y > 1 && y < boardHeight && x == boardWidth) {
                         if ((board[x][y-1] == '|' || board[x][y-1] == '7' || board[x][y-1] == '.') &&
                                 (board[x][y+1] == '#' || board[x][y+1] == '.' ||
                                         board[x][y+1] == '7')) {
                             board[x][y] = 'J';
-                        } else if ((board[x][y-1] == '#' || board[x][y-1] == '.' ||
-                                board[x][y-1] == 'J') &&
-                                (board[x][y+1] == '|' || board[x][y+1] == '.' ||
-                                        board[x][y+1] == 'J')) {
+                        } else if (((board[x][y-1] == '#' || board[x][y-1] == '.' || board[x][y-1] == 'J') &&
+                                (board[x][y+1] == '|' || board[x][y+1] == '.' || board[x][y+1] == 'J')) ||
+                                ((board[x][y-1] == 'J' || board[x][y-1] == '#') && (board[x][y+1] == '|' || board[x][y+1] == 'J'))) {
                             board[x][y] = '7';
                         }
                     }
 
                     // Middle
                     if (y > 1 && y < boardHeight && x > 1 && x < boardHeight) {
-                        if (board[x+1][y] == 'F') {
+                        if ((board[x+1][y] == 'F' &&
+                                !(board[x-1][y] == '|' || board[x-1][y] == '#' || board[x-1][y] == 'J' || board[x-1][y] == '7')) ||
+                                ((board[x][y-1] == '7' || board[x][y-1] == '|' || board[x][y-1] == 'F') && (board[x][y+1] == '#' || board[x][y+1] == '-' || board[x][y+1] == '7' || board[x][y+1] == 'F'))) {
                             board[x][y] = 'J';
+                        }
+                        if ((board[x-1][y] == '|' || board[x-1][y] == '#') &&
+                                !(board[x][y+1] == 'L' || board[x][y+1] == 'J' || board[x][y+1] == '|') &&
+                                !(board[x+1][y] == 'F' || board[x+1][y] == 'L' || board[x+1][y] == '#' || board[x+1][y] == '7')) {
+                            board[x][y] = 'L';
+                        }
+                        if ((board[x][y-1] == 'L' || board[x][y-1] == '#' || board[x][y-1] == 'J' || board[x][y-1] == '-') &&
+                                (board[x+1][y] == '#' || board[x+1][y] == 'L' || board[x+1][y] == '|' || board[x+1][y] == 'F')) {
+                            board[x][y] = '7';
+                        }
+                        if ((board[x][y-1] == '#' || board[x][y-1] == 'L' || board[x][y-1] == '-' || board[x][y-1] == 'J') && board[x-1][y] == 'J' && board[x+1][y] == '-' && (board[x][y+1] == 'L' || board[x][y+1] == 'J' || board[x][y+1] == '|')) {
+                            board[x][y] = 'F';
                         }
                     }
                         // count number of surrounding tiles taken
@@ -280,11 +287,13 @@ public class day9Test {
             for (int x = 1; x <= boardWidth; x++) {
                 char c = board[x][y];
 
-                if (prev != '0') {
-                    if (prev == 'F' && board[x+1][y] == '7') {
-                        board[x][y] = '-';
-                    } else if (prev == 'L' && board[x+1][y] == 'J') {
-                        board[x][y] = '-';
+                if (c == '.') {
+                    if (prev != '0') {
+                        if (prev == 'F' && board[x + 1][y] == '7') {
+                            board[x][y] = '-';
+                        } else if (prev == 'L' && board[x + 1][y] == 'J') {
+                            board[x][y] = '-';
+                        }
                     }
                 }
 
